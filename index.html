@@ -14,7 +14,6 @@ input,button{box-sizing:border-box;width:100%;padding:.7rem;margin:.3rem 0 .8rem
 <body>
 <h1>Cek authToken JMS</h1>
 <form id="f">
-<label>API key<input id="key" type="password" autocomplete="off"></label>
 <label>authToken<input id="token" type="password" autocomplete="off" required></label>
 <button id="btn">Cek token</button>
 </form>
@@ -27,7 +26,7 @@ $("f").onsubmit = async e => {
   $("btn").disabled = true;
   $("out").textContent = "Mengecek…";
   try {
-    const r = await fetch("/check", {headers: {"X-API-Key": $("key").value.trim(), authToken: $("token").value.trim()}});
+    const r = await fetch("/check", {headers: {authToken: $("token").value.trim()}});
     const d = await r.json();
     $("out").textContent = [label[d.status] || d.error, d.message].filter(Boolean).join("\n");
   } catch {

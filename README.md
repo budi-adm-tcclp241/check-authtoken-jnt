@@ -4,15 +4,14 @@ Mengecek apakah authToken JMS J&T masih bisa dipakai.
 
 ## Deploy di Railway
 1. New Project > Deploy from GitHub repo > pilih repo ini.
-2. Variables: isi `API_KEY` dengan string acak yang panjang.
-3. Settings > Networking > Generate Domain.
+2. Settings > Networking > Generate Domain.
 
 ## Pemakaian
-Buka `https://DOMAIN-ANDA/` di browser, isi API key dan authToken.
+Buka `https://DOMAIN-ANDA/` di browser, isi authToken.
 
 Atau lewat terminal:
 
-    curl https://DOMAIN-ANDA/check -H "X-API-Key: API_KEY_ANDA" -H "authToken: TOKEN_ANDA"
+    curl https://DOMAIN-ANDA/check -H "authToken: TOKEN_ANDA"
 
 `status`: `valid`, `invalid`, atau `unknown` (tidak bisa dipastikan, HTTP 502).
 

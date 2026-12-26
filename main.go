@@ -3,7 +3,6 @@ package main
 
 import (
 	"context"
-	"crypto/subtle"
 	_ "embed"
 	"encoding/json"
 	"io"
@@ -20,7 +19,6 @@ var page []byte
 type config struct {
 	url    string // endpoint checkToken
 	header string // nama header token di upstream
-	apiKey string // opsional, melindungi /check
 	client *http.Client
 }
 
@@ -98,10 +96,6 @@ func (c config) routes() http.Handler {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 	mux.HandleFunc("GET /check", func(w http.ResponseWriter, r *http.Request) {
-		if c.apiKey != "" && subtle.ConstantTimeCompare([]byte(r.Header.Get("X-API-Key")), []byte(c.apiKey)) != 1 {
-			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "X-API-Key salah"})
-			return
-		}
 		// Token hanya lewat header agar tidak tercatat di log URL.
 		token := strings.TrimSpace(r.Header.Get("authToken"))
 		if token == "" {
@@ -122,15 +116,11 @@ func main() {
 	c := config{
 		url:    env("CHECK_URL", "https://jmsgw.jntexpress.id/authn/checkToken"),
 		header: env("TOKEN_HEADER", "authToken"),
-		apiKey: os.Getenv("API_KEY"),
 		client: &http.Client{
 			Timeout: 15 * time.Second,
 			// Jangan ikuti redirect supaya token tidak terkirim ke tempat lain.
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		},
-	}
-	if c.apiKey == "" {
-		log.Print("PERINGATAN: API_KEY kosong, /check bisa diakses siapa saja")
 	}
 	srv := &http.Server{
 		Addr:              ":" + env("PORT", "8080"),
