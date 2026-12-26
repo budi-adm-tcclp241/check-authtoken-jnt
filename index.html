@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek authToken JMS</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:28rem;margin:2rem auto;padding:0 1rem}
+input,button{box-sizing:border-box;width:100%;padding:.7rem;margin:.3rem 0 .8rem;font:inherit}
+#out{font-weight:600;white-space:pre-line}
+</style>
+</head>
+<body>
+<h1>Cek authToken JMS</h1>
+<form id="f">
+<label>API key<input id="key" type="password" autocomplete="off"></label>
+<label>authToken<input id="token" type="password" autocomplete="off" required></label>
+<button id="btn">Cek token</button>
+</form>
+<p id="out" role="status"></p>
+<script>
+const $ = id => document.getElementById(id);
+const label = {valid: "✅ Token masih bisa digunakan", invalid: "❌ Token tidak bisa digunakan", unknown: "⚠️ Belum bisa dipastikan"};
+$("f").onsubmit = async e => {
+  e.preventDefault();
+  $("btn").disabled = true;
+  $("out").textContent = "Mengecek…";
+  try {
+    const r = await fetch("/check", {headers: {"X-API-Key": $("key").value.trim(), authToken: $("token").value.trim()}});
+    const d = await r.json();
+    $("out").textContent = [label[d.status] || d.error, d.message].filter(Boolean).join("\n");
+  } catch {
+    $("out").textContent = "Gagal mengecek. Periksa koneksi dan isian.";
+  }
+  $("btn").disabled = false;
+};
+</script>
+</body>
+</html>
